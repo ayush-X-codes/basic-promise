@@ -18,25 +18,30 @@ function Promise(executor) {
   };
 
   this.prototype.constructor = {
-    resolve: function () {
-        console.log("this is resolve method")
+    resolve: (value) => {
+      this.PromiseState = "fulfilled";
+      this.PromiseResult = value;
     },
-    reject: function () {
-        console.log("this is reject method")
+    reject: (value) => {
+      this.PromiseState = "rejected";
+      this.PromiseResult = value;
+      throw new Error(
+        `Uncaught (in promise) ${value === undefined ? "" : value}`,
+      );
     },
   };
 
   const resolve = this.prototype.constructor.resolve;
-  console.log("resolve method is: ", resolve)
+  console.log("resolve method is: ", resolve);
   const reject = this.prototype.constructor.reject;
-    console.log("resolve method is: ", reject)
+  console.log("resolve method is: ", reject);
 
-  executor(resolve, reject)
+  executor(resolve, reject);
 }
 
 const newPromise = new Promise((resolve, reject) => {
-    resolve()
-    console.log("Hello World")
+  resolve("Hello");
+  reject("Something went wrong");
 });
 
 console.log("new Promise: ", newPromise);

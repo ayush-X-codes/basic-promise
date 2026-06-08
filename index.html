@@ -1,23 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 </head>
+
 <body>
     <script>
         const promise = new Promise((resolve, reject) => {
-            // const error = true;
+            const error = false;
 
-            // if (error){
-            //     resolve(new Error("Whoa! Something went wrong!"))
-            // }
+            if (error) {
 
-            // reject("No error occured")
+
+                reject("Something went wrong");
+            }
+            setTimeout(() => {
+                resolve("Done")
+            }, 1000);
+
         })
-        
-        console.log("promise object is:",  promise)
+
+        promise.then(data => {
+            console.log(data)
+        })
+        console.log("promise object is:", promise)
     </script>
 </body>
+
 </html>
