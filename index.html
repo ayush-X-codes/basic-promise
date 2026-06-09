@@ -10,22 +10,19 @@
 <body>
     <script>
         const promise = new Promise((resolve, reject) => {
-            const error = false;
-
-            if (error) {
-
-
-                reject("Something went wrong");
-            }
-            setTimeout(() => {
-                resolve("Done")
-            }, 1000);
-
+            // resolve("Works")
+                // reject("Something went wrong");
         })
 
-        promise.then(data => {
+        promise.then((data) => {
             console.log(data)
         })
+
+        // promise.then(data => {
+        //     console.log(data)
+        // })
+
+        // Promise.then(())
         console.log("promise object is:", promise)
     </script>
 </body>
