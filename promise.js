@@ -10,22 +10,20 @@ function Promise(executor) {
   this.PromiseState = "pending";
   this.PromiseResult = undefined;
 
-  this.prototype = {
-    then: (callback) => {
-      console.log("this is then function");
-      if (this.PromiseState === "fulfilled") {
-        callback(this.PromiseResult);
-      }
-    },
+  Promise.prototype.myThen = (callback) => {
+    if (this.PromiseState === "fulfilled") {
+      callback(this.PromiseResult);
+    }
+  }
 
-    constructor: {},
+  Promise.prototype.myCatch = function (callback) {
+    if (this.PromiseState === "rejected") {
+      callback(this.PromiseResult);
+    }
+  }
 
-    catch: function () {
-      console.log("this is then function");
-    },
-  };
 
-  this.prototype.constructor = {
+  Promise.prototype.constructor = {
     resolve: (value) => {
       if (this.PromiseState !== "pending") {
       } else {
@@ -41,26 +39,26 @@ function Promise(executor) {
 
         this.PromiseResult = value;
 
-        throw new Error(
+        console.warn(
           `Uncaught (in promise) ${value === undefined ? "" : value}`,
         );
+        // throw new Error(
+        //   `Uncaught (in promise) ${value === undefined ? "" : value}`,
+        // );
       }
     },
   };
 
-  const resolve = this.prototype.constructor.resolve;
 
-  const reject = this.prototype.constructor.reject;
+  const resolve = Promise.prototype.constructor.resolve;
+  const reject = Promise.prototype.constructor.reject;
 
   executor(resolve, reject);
 }
 
 const newPromise = new Promise((resolve, reject) => {
-  reject("Something went wrong");
   resolve("Hello");
+  reject("Something went wrong");
 });
 
-newPromise.prototype.then((data) => {
-  console.log("data is: ", data);
-});
 console.log("new Promise: ", newPromise);
