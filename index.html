@@ -1,30 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
-</head>
+  </head>
 
-<body>
+  <body>
     <script>
-        const promise = new Promise((resolve, reject) => {
-            // resolve("Works")
-                // reject("Something went wrong");
-        })
+      const promise = new Promise((resolve, reject) => {
+        resolve(10);
+      });
 
-        promise.then((data) => {
-            console.log(data)
-        })
-
-        // promise.then(data => {
-        //     console.log(data)
-        // })
-
-        // Promise.then(())
-        console.log("promise object is:", promise)
+      promise.then((value) => value + 7).then((value) => console.log(value));
     </script>
-</body>
-
+  </body>
 </html>
