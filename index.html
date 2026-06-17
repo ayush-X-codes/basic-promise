@@ -1,18 +1,33 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-  </head>
 
-  <body>
-    <script>
-      const promise = new Promise((resolve, reject) => {
-        resolve(10);
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document</title>
+</head>
+
+<body>
+  <script>
+    // Example of value passing in a chain
+    Promise.resolve(10)
+      .then((num) => {
+        return num * 2; // Returns 20 (raw value)
+      })
+      .then((doubledNum) => {
+        console.log(doubledNum); // Receives 20
+        return Promise.resolve("Done!"); // Returns another Promise
+      })
+      .then((status) => {
+        console.log(status); // Receives "Done!" after the promise settles
       });
 
-      promise.then((value) => value + 7).then((value) => console.log(value));
-    </script>
-  </body>
+
+      const newPromise = new Promise((resolve, reject) => {})
+      const p = {newPromise: newPromise}
+      const p3 = p.newPromise((resolve) => resolve(10))
+      console.log("p3 is: ", p3)
+  </script>
+</body>
+
 </html>
