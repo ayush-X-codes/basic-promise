@@ -9,24 +9,8 @@
 
 <body>
   <script>
-    // Example of value passing in a chain
-    Promise.resolve(10)
-      .then((num) => {
-        return num * 2; // Returns 20 (raw value)
-      })
-      .then((doubledNum) => {
-        console.log(doubledNum); // Receives 20
-        return Promise.resolve("Done!"); // Returns another Promise
-      })
-      .then((status) => {
-        console.log(status); // Receives "Done!" after the promise settles
-      });
 
 
-      const newPromise = new Promise((resolve, reject) => {})
-      const p = {newPromise: newPromise}
-      const p3 = p.newPromise((resolve) => resolve(10))
-      console.log("p3 is: ", p3)
   </script>
 </body>
 
