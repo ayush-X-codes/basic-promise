@@ -48,19 +48,15 @@ function MyPromise(executor) {
         promiseReactionJob.capability.resolveFun(result);
       });
     } else if (this.PromiseState === "rejected") {
-      const promiseReactionJob = {
-        handler: onRejected,
-        capability: promiseCapability,
-      };
-
       if (onRejected) {
+        const promiseReactionJob = {
+          handler: onRejected,
+          capability: promiseCapability,
+        };
+
         queueMicrotask(() => {
-          const result = promiseReactionJob.handler();
-          promiseReactionJob.capability.rejectFun(result);
-        });
-      } else {
-        queueMicrotask(() => {
-          promiseReactionJob.capability.rejectFun(this.PromiseResult);
+          const result = promiseReactionJob.handler(this.PromiseResult);
+          promiseReactionJob.capability.resolveFun(result);
         });
       }
     }
@@ -68,8 +64,45 @@ function MyPromise(executor) {
     return newPromise;
   };
 
-  MyPromise.prototype.myCatch = function (callback) {
-    callback()
+  MyPromise.prototype.myCatch = function (onRejected) {
+    let resolveFun;
+    let rejectFun;
+    const newPromise = new MyPromise((resolve, reject) => {
+      resolveFun = resolve;
+      rejectFun = reject;
+    });
+
+    const promiseCapability = {
+      newPromise: newPromise,
+      resolveFun: resolveFun,
+      rejectFun: rejectFun,
+    };
+
+    if (this.PromiseState === "pending") {
+      const promiseReactionJob = {
+        handler: onRejected,
+        capability: promiseCapability,
+      };
+
+      this.PromiseRejectReaction.push(promiseReactionJob);
+    }
+
+    if (this.PromiseState === "rejected") {
+      const promiseReactionJob = {
+        handler: onRejected,
+        capability: promiseCapability,
+      };
+
+      queueMicrotask(() => {
+        const result = promiseReactionJob.handler(this.PromiseResult);
+        console.log("resulf of reject handler: ", result);
+        promiseReactionJob.capability.resolveFun(result);
+      });
+
+      console.log("new promise is: ", newPromise)
+    }
+
+    return newPromise;
   };
 
   MyPromise.prototype.constructor = {
@@ -102,10 +135,12 @@ function MyPromise(executor) {
       }
 
       if (this.PromiseRejectReaction.length > 0) {
+        console.log("promise reject list: ", this.PromiseRejectReaction);
         for (const reaction of this.PromiseRejectReaction) {
           queueMicrotask(() => {
-            const result = reaction.handler();
-            reaction.capability.rejectFun(result);
+            const result = reaction.handler(this.PromiseResult);
+            console.log("result of rejection: ", result);
+            reaction.capability.resolveFun(result);
           });
         }
       }
@@ -120,15 +155,17 @@ function MyPromise(executor) {
 
 const p1 = new MyPromise((resolve, reject) => {
   setTimeout(() => {
-    reject("Something went wrong");
+    reject("something went wrong");
   }, 2000);
 });
 
-const p2 = p1.myThen((value) => {
-  return value + 5;
-}).myCatch((error) => {
-  console.log(error)
-})
+const p2 = p1
+  .myThen((value) => {
+    console.log("error is: ", value);
+  })
+  .myCatch((error) => {
+    return "using backup data";
+  });
 
 console.log("promise 1 is: ", p1);
 console.log("promise 2 is: ", p2);
