@@ -1,15 +1,18 @@
 "use strict";
 
+let id = 0;
 function MyPromise(executor) {
+
   this.prototype = "Promise";
   this.PromiseState = "pending";
   this.PromiseResult = undefined;
   this.PromiseFulFillReaction = [];
   this.PromiseRejectReaction = [];
 
-  MyPromise.prototype.myThen = (onFulFilled, onRejected) => {
+  MyPromise.prototype.myThen = (onFulFilled, onRejected = "undefine") => {
     let resolveFun;
     let rejectFun;
+
     const newPromise = new MyPromise((resolve, reject) => {
       resolveFun = resolve;
       rejectFun = reject;
@@ -22,21 +25,21 @@ function MyPromise(executor) {
     };
 
     if (this.PromiseState === "pending") {
-      const promiseReactionJob = {
+      const promiseFulFilledJob = {
         handler: onFulFilled,
         capability: promiseCapability,
       };
 
-      this.PromiseFulFillReaction.push(promiseReactionJob);
+      this.PromiseFulFillReaction.push(promiseFulFilledJob);
 
-      if (onRejected) {
-        const promiseReactionJob = {
-          handler: onRejected,
-          capability: promiseCapability,
-        };
+      const promiseRejectedJob = {
+        handler: onRejected,
+        capability: promiseCapability,
+      };
 
-        this.PromiseRejectReaction.push(promiseReactionJob);
-      }
+      this.PromiseRejectReaction.push(promiseRejectedJob);
+
+    
     } else if (this.PromiseState === "fulfilled") {
       const promiseReactionJob = {
         handler: onFulFilled,
@@ -44,8 +47,13 @@ function MyPromise(executor) {
       };
 
       queueMicrotask(() => {
-        const result = promiseReactionJob.handler(this.PromiseResult);
-        promiseReactionJob.capability.resolveFun(result);
+        try {
+          const result = promiseReactionJob.handler(this.PromiseResult);
+
+          promiseReactionJob.capability.resolveFun(result);
+        } catch (error) {
+          rejectFun(error);
+        }
       });
     } else if (this.PromiseState === "rejected") {
       if (onRejected) {
@@ -55,54 +63,24 @@ function MyPromise(executor) {
         };
 
         queueMicrotask(() => {
-          const result = promiseReactionJob.handler(this.PromiseResult);
-          promiseReactionJob.capability.resolveFun(result);
+          try {
+            const result = promiseReactionJob.handler(this.PromiseResult);
+            promiseReactionJob.capability.resolveFun(result);
+          } catch (error) {
+            queueMicrotask(() => {
+              reaction.capability.rejectFun(error);
+            });
+          }
         });
       }
     }
 
+
     return newPromise;
   };
 
-  MyPromise.prototype.myCatch = function (onRejected) {
-    let resolveFun;
-    let rejectFun;
-    const newPromise = new MyPromise((resolve, reject) => {
-      resolveFun = resolve;
-      rejectFun = reject;
-    });
-
-    const promiseCapability = {
-      newPromise: newPromise,
-      resolveFun: resolveFun,
-      rejectFun: rejectFun,
-    };
-
-    if (this.PromiseState === "pending") {
-      const promiseReactionJob = {
-        handler: onRejected,
-        capability: promiseCapability,
-      };
-
-      this.PromiseRejectReaction.push(promiseReactionJob);
-    }
-
-    if (this.PromiseState === "rejected") {
-      const promiseReactionJob = {
-        handler: onRejected,
-        capability: promiseCapability,
-      };
-
-      queueMicrotask(() => {
-        const result = promiseReactionJob.handler(this.PromiseResult);
-        console.log("resulf of reject handler: ", result);
-        promiseReactionJob.capability.resolveFun(result);
-      });
-
-      console.log("new promise is: ", newPromise)
-    }
-
-    return newPromise;
+  MyPromise.prototype.myCatch = (onRejected) => {
+    return this.myThen(undefined, onRejected);
   };
 
   MyPromise.prototype.constructor = {
@@ -126,21 +104,20 @@ function MyPromise(executor) {
       if (this.PromiseState !== "pending") {
       } else {
         this.PromiseState = "rejected";
-
         this.PromiseResult = value;
-
-        console.warn(
-          `Uncaught (in promise) ${value === undefined ? "" : value}`,
-        );
       }
 
       if (this.PromiseRejectReaction.length > 0) {
-        console.log("promise reject list: ", this.PromiseRejectReaction);
         for (const reaction of this.PromiseRejectReaction) {
           queueMicrotask(() => {
-            const result = reaction.handler(this.PromiseResult);
-            console.log("result of rejection: ", result);
-            reaction.capability.resolveFun(result);
+            try {
+              const result = reaction.handler(this.PromiseResult);
+              reaction.capability.resolveFun(result);
+            } catch (error) {
+              queueMicrotask(() => {
+                reaction.capability.rejectFun(error);
+              });
+            }
           });
         }
       }
@@ -154,17 +131,19 @@ function MyPromise(executor) {
 }
 
 const p1 = new MyPromise((resolve, reject) => {
-  setTimeout(() => {
-    reject("something went wrong");
-  }, 2000);
+  console.log("start");
+
+  reject("Network errror");
+
+  console.log("end");
 });
 
 const p2 = p1
   .myThen((value) => {
-    console.log("error is: ", value);
+    console.log("value is : ", value);
   })
   .myCatch((error) => {
-    return "using backup data";
+    console.log("error is: ", error);
   });
 
 console.log("promise 1 is: ", p1);
